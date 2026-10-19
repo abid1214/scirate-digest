@@ -1,0 +1,193 @@
+Maya: Here's something I don't think most people realize about quantum computers. The overwhelming majority of what they do, in the algorithms we actually care about, is arithmetic. Long division. Table lookup. Decoding.
+
+Sam: Right. The glamorous part — the interference, the superposition — is a thin shell wrapped around an enormous pile of extremely ordinary classical computation that just happens to be done reversibly, so nothing can be thrown away.
+
+Maya: And this week, almost every paper on the list is about that pile. The plumbing, not the fixtures.
+
+Sam: Which is where the costs live, so I'm not complaining.
+
+[BREAK]
+
+Maya: Welcome to The SciRate Weekly Digest. It's Monday, October nineteenth, twenty twenty-six, I'm Maya.
+
+Sam: And I'm Sam. Five papers today. A search procedure that invents reversible circuits better than the published hand-built ones. A simulator that prices magic state factories at the speed of ordinary error correction. A full computer architecture built on one very high-rate code. A testing framework that makes quantum circuit correctness checkable by anyone. And a factory that makes Toffoli resources directly instead of assembling them from parts.
+
+Maya: No listener mail in the queue this week, so we go straight in.
+
+[BREAK]
+
+Maya: Top of the list. The headline I want to interrogate is that an automated search beat human experts on seven of eight benchmark compilation tasks — and beat them on both axes at once, fewer Toffoli gates and fewer qubits. That second part is the one that makes me suspicious, because usually you trade one for the other.
+
+Sam: You do, usually. So let me set up what's hard here. When a quantum algorithm calls a classical subroutine, it has to run it coherently. That means every branch of an if-statement gets paid for, not just the one you'd actually take, and every scratch value has to be carefully unwound afterwards, because leftover junk destroys the interference you came for.
+
+Maya: So all the tricks that make classical code fast — early exit, data-dependent branching — are exactly the tricks you can't use.
+
+Sam: Exactly, and that's why the best classical algorithm is often not the best reversible one. Now, the existing automated tools only shuffle a fixed design around using rewrites that preserve correctness. They can't say "actually, use a different algorithm." This work puts a language model in a loop where it writes and rewrites programs that emit reversible circuits, and an exact, independent evaluator scores each one for correctness and cost.
+
+Maya: So the model proposes, and something else grades. And they keep several different algorithm families alive in parallel rather than converging on one.
+
+Sam: Yes, with occasional cross-pollination between them, and they retain a whole frontier of designs rather than a single winner. The flagship result is a reversible Reed–Solomon decoder built on Berlekamp–Massey — the classic way to locate errors — for the decoded quantum interferometry algorithm. More than a tenfold cut in Toffoli count. And the way it gets there is genuinely clever.
+
+Maya: Go on.
+
+Sam: The decoder has a branch at every step: keep the current error locator, or replace it. The naive reversible version keeps a stack recording which way it went, so it can unwind later. That history was a few hundred qubits. The search found that the branch decision can be recovered from an invariant of the live arithmetic state — so the stack shrinks to about twenty qubits.
+
+Maya: That's a real idea, not a peephole optimization.
+
+Sam: And it recurs. Three principles fall out of the results. Don't conditionally do expensive arithmetic — permute the data cheaply and then do the expensive thing unconditionally. Don't store branch history — decode it from what you already have. And spend a tiny, bounded failure budget to delete machinery that only rare inputs would ever need.
+
+Maya: Let me push on that last one, because it's doing a lot of work. "Bounded failure budget" means the circuit is allowed to be wrong on inputs you've decided are unlikely. That's a correctness claim about your input distribution, smuggled into a compiler.
+
+Sam: That's a fair hit, and the authors are upfront. Correctness here is statistical, verified by sampling, not proven. And the cost objective is Toffoli count times qubit count — which ignores depth, routing, and magic state throughput entirely.
+
+Maya: And I noticed two of their baselines aren't literature constructions at all, they're naive strawmen.
+
+Sam: True. Discount those two. The other six are real comparisons, and the modular inversion architecture for prime fields — built on a constant-time gcd method called divsteps — looks like a new design point for number-theoretic circuits. If you write resource estimates for a living, read this one carefully and check which baseline you're being compared against.
+
+[BREAK]
+
+Sam: Now here's something that shouldn't work. Magic state factories are the circuits that manufacture the non-Clifford resources a quantum computer needs. They are made almost entirely of the operations that make classical simulation exponentially expensive.
+
+Maya: And the more states a factory makes at once, the worse it gets.
+
+Sam: Catastrophically. So simulating a high-throughput factory has been off the table. This paper simulates them at roughly the cost of ordinary error correction circuits.
+
+Maya: Okay, what's the cheat?
+
+Sam: It's not a cheat, it's a refusal. They point out that when you evaluate a factory, you only ever want two numbers: how often it accepts, and how good the output is when it does. Both are single scalars. So compute them directly as tensor network contractions and never represent the quantum state at all — not the intermediate state, not the output.
+
+Maya: That alone doesn't make it cheap, though. You can write anything as a tensor network.
+
+Sam: Right, the second half is structural. In a well-designed factory, the non-Clifford content is organized into one logical layer, and they have an algebraic procedure — grounded in how transversal non-Clifford gates act on this family of codes — that strips that layer down before any noise is sampled. Every factory they tested collapsed to at most four stabilizer terms. Four.
+
+Maya: Which factories?
+
+Sam: Bravyi–Haah distillation making a hundred output states at once. Distance-five cultivation on color codes. And a surface-code fifteen-to-one protocol with real decoder feedforward, where corrections depend on what the decoder actually said.
+
+Maya: That last one surprises me. Decoder feedforward is a nonlinear function of the measurement record. You can't just push that through linear algebra.
+
+Sam: You can't, and that's the subtlest part of the paper. They build a third network where everything is traced out, and show it's trace-preserving after each round — so contracting it literally gives the probability of a measurement history. Then the decoder's decision re-enters as an ordinary insertion on a virtual control qubit. You sample the history causally and the algebra stays valid.
+
+Maya: And there's a reuse argument too, I gather.
+
+Sam: That's the thing that makes it fast in practice. Inserting a fault only shifts an offset and adds a correctable phase — it doesn't change the reduction. So you do the expensive algebra once, and every subsequent noise draw rides on it. Tens of microseconds per sample.
+
+Maya: So what's unproven?
+
+Sam: The collapse. That everything reduces to rank one is empirical across the protocols they tried. There's no characterization of which circuits keep their non-Clifford content in a single layer, which means there's no guarantee your favourite new factory will cooperate. Also, noise is restricted to stochastic Pauli — coherent errors would need a genuine extension — and the very rare failure rates lean on hand-tuned importance sampling.
+
+Maya: What's it actually for?
+
+Sam: Design sweeps. Clifford approximations to cultivation are known to be unreliable, and until now that left you guessing. Anyone optimizing a distillation or cultivation architecture, or benchmarking decoders inside a factory, should pick this up this week.
+
+[BREAK]
+
+Maya: Paper three. High-rate codes have been the promised land for about a decade now — pack many logical qubits into few physical ones. And every time, the catch is the same.
+
+Sam: Storage is cheap, computing is not. Logical qubits sharing a block can't normally be touched one at a time, and the scaffolding you bolt on to address them individually eats the savings. We talked last week about a lower bound on exactly that surgery overhead on sparse codes, and about schemes that buy speed with big helper blocks.
+
+Maya: So this is the constructive side of that conversation.
+
+Sam: It is. They take one specific code — it packs over fourteen hundred logical qubits into under three thousand physical ones, at distance eighteen — and they turn it from a memory into a processor. The lever is a symmetry: shifting the code's columns maps it back to itself.
+
+Maya: And symmetry means you build one thing and copy it.
+
+Sam: Precisely. They construct a logical basis adapted to that translation, which organizes the logical qubits into cyclic registers. Then they only need a small library of surgery gadgets — fifty-four of them — which you slide around the block to address any individual logical qubit. Plus standardized connector regions, so gadgets glue to each other, to other modules, and to magic state factories through the same interface.
+
+Maya: And the overhead number?
+
+Sam: Including the workspace to execute one instruction, about four physical qubits per logical qubit. The comparable bivariate-bicycle architecture, same distance, same logical capacity, is about sixty.
+
+Maya: That's a fifteen-fold gap, which is large enough that I want to know what's hidden in it. And I think I know: that's a space comparison for a machine that does one instruction at a time, versus an architecture made of a hundred-plus modules that each operate independently.
+
+Sam: That's exactly the hidden term, and the authors say so. It is not a throughput comparison. They do get some parallelism — verified batches of dozens of simultaneous measurements, and around nineteen instructions per layer on random workloads — but one module, one basic instruction per cycle.
+
+Maya: And magic state factories are excluded from the count entirely.
+
+Sam: Excluded. Which, given the other two papers on today's list, is a conspicuous omission.
+
+Maya: What I do like is the verification story.
+
+Sam: That part is unusually solid. Every gadget comes with a machine-checkable certificate that it measures exactly the intended logical operator and doesn't degrade the distance — proved via an edge-expansion condition on the surgery graph, checked in exact integer arithmetic rather than floating point.
+
+Maya: But the distances are static code distances.
+
+Sam: Yes. No syndrome extraction schedule, no decoder, no circuit-level simulation, no per-instruction logical error rates. And no concrete atom layout or movement schedule, even though neutral atoms are the obvious target. So this is an architecture paper, and a careful one. What I'd watch for is the first circuit-level number — that's where these rate advantages usually start bleeding.
+
+[BREAK]
+
+Sam: Let's come back to our top paper, because there's a question I left hanging. If a model is generating wild new circuit designs, who checks them? You can't verify a quantum circuit on a classical computer in general.
+
+Maya: And this paper is that referee, by what looks like an overlapping group.
+
+Sam: It is. They define a class of circuits — reversible classical gates, diagonal phase gates, and uncomputation done by measurement. Call it the kickmix class. And on computational-basis inputs, you can simulate those classically in time linear in the number of gates, because there's no genuine interference happening inside. You track one bit string, one sign, and the measurement record.
+
+Maya: But the circuit you care about is quantum. Testing it on classical inputs feels like testing a bridge by walking across it.
+
+Sam: That's the theorem that makes it work. If your circuit matches the ideal on random classical inputs with some small per-input failure rate, then the full quantum operator is close to the ideal one — and the operator distance scales as the square root of that failure rate.
+
+Maya: Square root is a bad exchange rate, though. If I want the operator accurate to one part in a million, I need per-input failure around one in a trillion, and the number of random tests I need blows up quadratically.
+
+Sam: It does, and that's a genuine limit. In practice the regime they're in is more modest — around a hundred thousand random inputs pins the per-input error below a tenth of a percent, with confidence high enough to be irrelevant. For a compilation competition where you're comparing gate counts, that's plenty.
+
+Maya: And it is a competition — literally.
+
+Sam: They've seeded a public contest with a six-figure prize and three fully specified benchmarks: an inverse square root routine for Coulomb interactions, the Reed–Solomon decoder we discussed, and chemistry table lookups with rotations. An earlier version of this setup roughly halved Toffoli counts for elliptic-curve cryptanalysis circuits, which is what convinced me this isn't a gimmick.
+
+Maya: How do you stop people hard-coding the answers?
+
+Sam: The test inputs are derived by hashing the submitted circuit file together with a private salt. Change your circuit, you get different tests. You can't grind for a friendly seed, and you can't memorize. There's also a nice engineering touch: the phase kickback is made explicit as a measure-and-reset, so a circuit that leaves junk behind fails loudly about half the time instead of quietly drifting.
+
+Maya: The honest caveat?
+
+Sam: Only the bottleneck is verified. The state preparation and the interference wrapped around it are priced by formula, not checked — so end-to-end correctness is not certified. And the whole guarantee assumes you test on inputs drawn from the distribution the algorithm really feeds in, which has to be argued application by application. If that argument is wrong, the certificate is decoration.
+
+Maya: Still — this converts resource estimation from "trust the authors" into something adversarially checkable. I think that's the quieter and more durable contribution of the two.
+
+[BREAK]
+
+Maya: Last paper, and let's start from the bill. Factoring a number costs you an enormous number of Toffoli gates, and the standard way to feed a Toffoli is to distil four separate single-qubit resource states and convert them.
+
+Sam: Four separate assembly lines for one part. And there's a known alternative: certain high-rate codes support a three-qubit non-Clifford gate natively, in constant depth — we touched on codes with that property a couple of weeks back.
+
+Maya: So why hasn't anyone just used it?
+
+Sam: Two problems. Apply the native gate to a generic encoded input and you don't get clean, independent Toffoli resources — you get one tangled multi-party state, useless downstream. And whatever you do get is sitting in a code too weak to store for any length of time.
+
+Maya: And this paper fixes both.
+
+Sam: Both, with the same idea used twice. They attach carefully engineered ancilla codes — lifts of bicycle codes — and choose them so the induced map pins exactly the right logical qubits to a fixed value before the gate fires. Then the native six-way action collapses into exactly two clean, disjoint Toffoli resource states. The second family of lifts handles the escape: teleporting the output faithfully into a higher-distance memory. And they show the obvious weight-preserving choice can't do that — you need the odd-index lift.
+
+Maya: Evidence?
+
+Sam: Exact circuit-level simulation under a neutral-atom noise model. The smallest factory is about four hundred physical qubits and lands at a joint infidelity near two in a hundred thousand. Compare that to the surface-code route, where the conversion stage alone is thirteen hundred qubits. In spacetime volume it's roughly one and a half times better.
+
+Maya: What's the acceptance rate?
+
+Sam: About one attempt in five succeeds at the small size. And that's the pressure point — push to the next distance and acceptance drops to under one in ten, then under one in thirty. Rejected attempts come to dominate the overhead, and at the highest fidelity target they looked at, the surface-code route is actually cheaper.
+
+Maya: So the win is real but narrow.
+
+Sam: Narrow and conditional. The noise model assumes zero idling error and a native three-qubit gate at five times the two-qubit error — both very specific hardware bets. And there's a subtlety the authors flag themselves: the two resource states are produced jointly, so they may be correlated, which complicates whatever distillation you stack on top.
+
+Maya: Also, the best infidelity figure — is that measured, or bounded?
+
+Sam: Bounded. Zero failures in about twenty million accepted shots, so it's an upper limit, not a value. And notice the connection to our second paper: this team had to write their own accelerated exact simulator to get these numbers at all, exploiting a four-term decomposition of their ideal target.
+
+Maya: Which is almost the same structural fact the other group turned into a general tool.
+
+Sam: Independently, and that convergence is the most interesting thing on today's list. If those two met, you'd get factory design sweeps instead of one hand-built point.
+
+[BREAK]
+
+Maya: What stuck with you?
+
+Sam: The twenty-qubit history register. A search procedure looked at a decoder, realized the branch decisions it was laboriously storing could be reconstructed from the arithmetic that was already live, and deleted a few hundred qubits of bookkeeping. That's the kind of move I'd expect a good graduate student to find after six months.
+
+Maya: Mine is the hashing trick in the testing paper. Not the theorem — the salt. Making the test inputs depend on the submission itself is such a small piece of engineering, and it's what turns a research claim into something strangers can compete over without trusting each other.
+
+Sam: Low-tech and load-bearing.
+
+Maya: Links to all five papers are in the show notes, along with a link to send us questions — we read everything, and we're working through a backlog.
+
+Sam: Keep them coming. We'll see you next week.

@@ -1,5 +1,54 @@
 [
   {
+    "date": "2026-10-19",
+    "title": "SciRate Digest \u2014 2026-10-19",
+    "summary": "This week's 5 papers: 2610.22367; 2610.22315; 2610.19073; 2610.23832; 2610.20591.",
+    "mp3_url": "https://github.com/abid1214/scirate-digest/releases/download/digest-2026-10-19/digest.mp3",
+    "mp3_bytes": 19410861,
+    "papers": [
+      {
+        "rank": 1,
+        "uid": "2610.22367",
+        "title": "2610.22367",
+        "abs_url": "https://arxiv.org/abs/2610.22367",
+        "scirate_url": "https://scirate.com/arxiv/2610.22367",
+        "scites": null
+      },
+      {
+        "rank": 2,
+        "uid": "2610.22315",
+        "title": "2610.22315",
+        "abs_url": "https://arxiv.org/abs/2610.22315",
+        "scirate_url": "https://scirate.com/arxiv/2610.22315",
+        "scites": null
+      },
+      {
+        "rank": 3,
+        "uid": "2610.19073",
+        "title": "2610.19073",
+        "abs_url": "https://arxiv.org/abs/2610.19073",
+        "scirate_url": "https://scirate.com/arxiv/2610.19073",
+        "scites": null
+      },
+      {
+        "rank": 4,
+        "uid": "2610.23832",
+        "title": "2610.23832",
+        "abs_url": "https://arxiv.org/abs/2610.23832",
+        "scirate_url": "https://scirate.com/arxiv/2610.23832",
+        "scites": null
+      },
+      {
+        "rank": 5,
+        "uid": "2610.20591",
+        "title": "2610.20591",
+        "abs_url": "https://arxiv.org/abs/2610.20591",
+        "scirate_url": "https://scirate.com/arxiv/2610.20591",
+        "scites": null
+      }
+    ]
+  },
+  {
     "date": "2026-10-11",
     "title": "SciRate Digest \u2014 2026-10-11",
     "summary": "Today's 5 papers: Scaling Quantum Optimization to the Thousand-Qubit Scale with Distributed Quantum Sampling; Parameter-Dependent Noise Resilience in the Quantum Approximate Optimization Algorithm; Geometry-optimized hyperbolic codes for modular fault-tolerant quantum architectures; Improved Local Leakage Resilience of Shamir Secret Sharing and Worst-Case Optimal Polynomial Intersection; Quantum Magic and the Strong Coupling Constant.",
