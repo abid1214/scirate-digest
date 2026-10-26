@@ -1,5 +1,54 @@
 [
   {
+    "date": "2026-10-26",
+    "title": "SciRate Digest \u2014 2026-10-26",
+    "summary": "This week's 5 papers: Quantum error correction well below the color code threshold; Automating quantum circuit optimization with AI agents; Correlated decoding loses the surface code's effective distance below threshold; The Compendium of Super-Quadratic Computational Quantum Advantages; High-Accuracy Propagation-Assisted Local Decoding for Fast Transversal Clifford Circuits.",
+    "mp3_url": "https://github.com/abid1214/scirate-digest/releases/download/digest-2026-10-26/digest.mp3",
+    "mp3_bytes": 17401005,
+    "papers": [
+      {
+        "rank": 1,
+        "uid": "2610.24077",
+        "title": "Quantum error correction well below the color code threshold",
+        "abs_url": "https://arxiv.org/abs/2610.24077",
+        "scirate_url": "https://scirate.com/arxiv/2610.24077",
+        "scites": null
+      },
+      {
+        "rank": 2,
+        "uid": "2610.31352",
+        "title": "Automating quantum circuit optimization with AI agents",
+        "abs_url": "https://arxiv.org/abs/2610.31352",
+        "scirate_url": "https://scirate.com/arxiv/2610.31352",
+        "scites": null
+      },
+      {
+        "rank": 3,
+        "uid": "2610.26785",
+        "title": "Correlated decoding loses the surface code's effective distance below threshold",
+        "abs_url": "https://arxiv.org/abs/2610.26785",
+        "scirate_url": "https://scirate.com/arxiv/2610.26785",
+        "scites": null
+      },
+      {
+        "rank": 4,
+        "uid": "2610.32595",
+        "title": "The Compendium of Super-Quadratic Computational Quantum Advantages",
+        "abs_url": "https://arxiv.org/abs/2610.32595",
+        "scirate_url": "https://scirate.com/arxiv/2610.32595",
+        "scites": null
+      },
+      {
+        "rank": 5,
+        "uid": "2610.26784",
+        "title": "High-Accuracy Propagation-Assisted Local Decoding for Fast Transversal Clifford Circuits",
+        "abs_url": "https://arxiv.org/abs/2610.26784",
+        "scirate_url": "https://scirate.com/arxiv/2610.26784",
+        "scites": null
+      }
+    ]
+  },
+  {
     "date": "2026-10-19",
     "title": "SciRate Digest \u2014 2026-10-19",
     "summary": "This week's 5 papers: 2610.22367; 2610.22315; 2610.19073; 2610.23832; 2610.20591.",

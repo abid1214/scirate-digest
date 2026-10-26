@@ -1,0 +1,169 @@
+Maya: I had a quiet bet with myself about which piece of hardware would move the error-correction needle this week. I lost the bet — and not because I picked the wrong machine.
+
+Sam: You picked the wrong floor of the building. Three of our five papers this week are software. Decoders, compilers, and a reference book.
+
+Maya: Welcome to The SciRate Weekly Digest for Monday, October twenty-sixth, twenty twenty-six. Today: a trapped-ion processor running color codes well below threshold, agents that break compilation records under a frozen referee, a decoder that's been quietly cheating itself out of a unit of distance, a conservative catalog of where quantum speedups actually live, and a new way to decode transversal gates without building one enormous error model.
+
+Sam: Four of those five only matter because of the fifth. Let's start with the hardware.
+
+[BREAK]
+
+Maya: So, below threshold. For about two years the story has been superconducting chips and surface codes — add distance, watch the logical error fall. Quantinuum has now done it on ions, with color codes, at distances three, five and seven.
+
+Sam: And the suppression factor is the headline. Each step up in distance buys about a factor of twelve in logical error per round of syndrome extraction. The best block — distance seven — lands down around one error in a couple hundred thousand rounds. That's with seventy-three physical qubits. Surface code demonstrations need considerably bigger blocks to get into that neighborhood.
+
+Maya: Why color codes, though? They have a reputation for being harder to decode.
+
+Sam: Because the entire Clifford group is transversal. You apply the same single-qubit rotation to every physical qubit and you've done a logical gate, in one shot, no lattice surgery, no braiding. On a machine with all-to-all connectivity — ions you can shuttle anywhere — that's a very natural fit. The decoding is harder, yes, and they threw four different decoders at it.
+
+Maya: And they didn't just store a qubit. There's a gate result too.
+
+Sam: That's the part I'd underline. They ran randomized benchmarking on encoded two-qubit Clifford gates, at distance three and five. The distance-five logical gate is about fourteen times more accurate than the bare physical gate on the same machine. Memory below threshold is the easy milestone; logic below threshold is the one that actually tells you the architecture works.
+
+Maya: Okay, push back time. What's holding this up? Because "well below threshold" is a strong phrase.
+
+Sam: The distance-seven number rests on a handful of logical failures out of tens of thousands of shots. That's real, but the error bars are what you'd expect from a handful of events, and the suppression factor is fit from three points. All the decoding was offline — nothing ran inside the control loop. And distance-seven logical gates weren't possible; they ran out of qubits.
+
+Maya: And no magic states.
+
+Sam: None. Cliffords are the free part. The non-Clifford logic that makes this universal is still undemonstrated here. But there's a lovely piece of physics I didn't expect: the single biggest error contributor was leakage — population wandering out of the two working levels of the barium ion into neighboring atomic states. They added an optical repump sequence that pulls it back, and they hid it inside the cooling and transport steps, so it costs no extra circuit time.
+
+Maya: It's free, and it works?
+
+Sam: It's better than free. It adds a negligible amount of gate error and the two-qubit gate fidelity actually came out slightly better with it on. It bought something like a four- to eightfold improvement in logical error at the smaller distances, on top of the circuit-level leakage tricks they already had.
+
+Maya: We covered a heavy-hex superconducting result a couple of weeks back where the story was outlier qubits dominating. Different hardware, same lesson — the thing killing you isn't in the standard noise model.
+
+Sam: Exactly. Read this one if you're planning a fault-tolerant architecture, and watch for whether distance nine arrives with the decoder running live.
+
+[BREAK]
+
+Sam: Here's a question I'd have waved away a year ago. If you point a coding agent at a hard optimization problem and it comes back claiming a record, why should anyone believe it?
+
+Maya: Because it shows its work?
+
+Sam: No — because showing its work is the weakest form of evidence available. Crichigno and Flammia's answer is structural: build the scoring harness first, before any solution exists. Stress-test it by reproducing published numbers, by solving tiny instances exhaustively, and by feeding it deliberately broken answers to check it rejects them. Then freeze it. After that, every improvement is a certificate you can check exactly, not a claim you have to trust.
+
+Maya: And the harness-building caught real problems, I gather.
+
+Sam: It caught bugs in their own setup — a checker that compared phases but not the underlying linear map, hopping terms missing their imaginary parts. And it found a published number was simply wrong. That's before the agents did anything interesting.
+
+Maya: So what did they actually optimize?
+
+Sam: Three compilation problems that sit between an algorithm and the hardware. Mapping fermions onto qubits, laying a Hamiltonian out on a chip with limited connectivity, and synthesizing a certain class of circuits. On the fermionic encoding — think simulating electrons on a lattice — the total weight of the Pauli terms comes in around a third lower than the textbook Jordan–Wigner encoding on a fifteen-by-fifteen lattice, and comfortably below the best published optimizer.
+
+Maya: Lower weight meaning each term touches fewer qubits, so the circuits are shorter.
+
+Sam: Right, and that translates directly into runtime for simulation algorithms. The routing result is starker — on an eight-by-eight grid they get about five hundred fifty swap operations where the standard construction uses two thousand.
+
+Maya: That's almost a factor of four. What's the catch, because that sounds too good.
+
+Sam: Two catches. The routing result ignores depth entirely — the circuits they found are about three times deeper than the swap-network baseline, which for a parallel machine may wipe out the gain. And the synthesis results are precomputed circuits for specific instances. The search program itself wasn't submitted, so there's no general algorithm you can run on your problem.
+
+Maya: So it's a table of answers, not a method.
+
+Sam: For that one task, yes. The encodings have no closed form either — they're just good objects someone now has. What transfers is the discipline: in any domain where checking an answer is cheap, you can let search run hot as long as the referee is frozen and was validated first. Compiler people should grab the constructions today. Everyone else should grab the protocol.
+
+[BREAK]
+
+Maya: Now a paper that says a decoder everyone thinks is an upgrade is actually a downgrade — but only where it matters.
+
+Sam: And this is the one that made me sit up. Surface code decoding normally splits into two independent halves, bit-flip errors and phase-flip errors. That's wasteful, because real faults often hit both. Correlated decoding fixes it: decode one half, then use that answer to reweight the other half. It's been standard advice for over a decade.
+
+Maya: And the claim is it loses you a unit of distance.
+
+Sam: Under circuit-level noise, yes. The logical error no longer shrinks with the power you'd expect from the code's nominal distance — it shrinks one power slower. The code behaves as though it were built one distance smaller than it is.
+
+Maya: Why would informing the second pass make it worse?
+
+Sam: Because the discount gets applied too generously. One edge from the first pass is consistent with several different partner mechanisms in the second. The reweighting rule gives each partner a big discount individually. But if the decoder then combines two of those partners, it's implicitly claiming the pair is cheap — when actually realizing both requires an extra independent fault. It's underpricing by exactly one fault's worth.
+
+Maya: So it happily accepts a correction that's far less likely than it looks.
+
+Sam: And this is invisible at the error rates most people benchmark at. Near threshold, correlated decoding looks like a clear win. The crossover is down around one fault in two thousand — below that, correlated matching and correlated union-find are worse than the plain versions. At one in a hundred thousand it's about four times worse at distance three.
+
+Maya: Which is precisely the regime a real fault-tolerant machine operates in.
+
+Sam: And especially an outer code in a concatenated or hierarchical scheme, which by design sees an absurdly low effective error rate. The fix is almost embarrassingly cheap — multiply the reweighting by a damping factor less than one, so each discounted edge still pays something. Do that and the scaling comes back to nominal, and you keep a real accuracy advantage over uncorrelated decoding.
+
+Maya: How do you choose the damping factor?
+
+Sam: That's the soft spot. It's purely empirical — fitted per distance, per noise model, and it assumes you know your physical error rate. The landscape is broad and forgiving on one side, but too much damping hurts. They only study rotated surface code memory — no lattice surgery, no logic, no low-density parity-check codes. And one of the two decoders they test is proprietary, so that half isn't reproducible.
+
+Maya: Still, if you're reporting a distance in a paper, you now have to check you've actually got it.
+
+Sam: That's the practical sting. The diagnostic they give — decomposing the failure rate by exactly how many faults caused it — is something any decoder team can run in an afternoon. I'd expect belief-matching and learned decoders to get audited next.
+
+[BREAK]
+
+Sam: Change of register. This next one isn't a result at all, it's a reference work — a compendium of problems where we have credible evidence of more-than-quadratic quantum speedups.
+
+Maya: There's been a list of quantum algorithms online for twenty years. What's different?
+
+Sam: The orientation. The old list is organized by algorithm — here's amplitude amplification, here's phase estimation, go find a use. This one is organized problem-first. Each entry states the problem, the classical and quantum costs, and then the piece I think is the real contribution: the regimes of advantage. The structural conditions your instance has to satisfy for the speedup to survive.
+
+Maya: Give me one.
+
+Sam: Counting points on curves. Quantum only helps when the genus of the curve grows with the input size — for fixed genus, the classical algorithms are already polynomial, so there's nothing to win. That's the kind of fine print that disappears from a one-line summary and then shows up in someone's grant application.
+
+Maya: They also sort entries by maturity, right?
+
+Sam: Into stages. The top tier requires not just a worst-case asymptotic separation but a family of hard instances you can actually generate efficiently, with average-case hardness. That's a much higher bar than most claims clear. And they insist on verifiability — if you can't check the answer classically, quantumly, or against an experiment, it's not useful output.
+
+Maya: Here's my objection, though. Excluding quadratic speedups is a big editorial swing. Grover-type speedups cover an enormous amount of practical computing.
+
+Sam: It is a swing, and they're upfront that it's a working assumption rather than a theorem. The reasoning is that error-corrected overheads — the magic state factories, the syndrome rounds — plausibly eat a quadratic factor whole. I think that's the right default today. I also think if someone builds a machine with much cheaper non-Clifford operations, this book will need a second edition.
+
+Maya: What stops it from being self-serving? A catalog written by people who build quantum algorithms, listing where quantum algorithms win.
+
+Sam: The demotions, mostly. They take borderline entries and downgrade them. One number-theoretic problem gets labeled merely polynomial-advantage, because the best classical method is only quadratically worse — the big separation only appears in a narrow corner of parameter space, and they say so. They also note that classical baselines move, and that almost nowhere do we have a classical lower bound. The factoring entry anchors to the real RSA-two-fifty record — roughly twenty-seven hundred core-years of classical work — rather than an asymptotic.
+
+Maya: So who's the reader?
+
+Sam: Somebody with a hard computational workload in chemistry, finance, cryptanalysis, who wants to check whether their problem maps onto one of these templates. And resource-estimation teams who need a defensible baseline to push back on hype. It won't teach an algorithms person anything new — that's not its job.
+
+[BREAK]
+
+Maya: Last paper, and it closes a loop with our first one. Quantinuum's color codes get their whole Clifford group transversally. Transversal gates are fast — constant depth. But?
+
+Sam: But they smear faults across code blocks. An error on one block walks through the gate into its partner, and now the two blocks' syndromes are correlated in a way a block-local decoder simply cannot see.
+
+Maya: And the usual answers are?
+
+Sam: Two, both unsatisfying. Build one giant joint error model covering all blocks and all time, and decode that — accurate, but the problem size explodes. Or restrict yourself to a handful of specially chosen reliable logical observables, which is cheap but throws information on the floor.
+
+Maya: And this paper's third way?
+
+Sam: Keep every decoding call exactly the size and shape of an ordinary quantum memory problem. Decode each block on its own. Then read off what Pauli errors your matching implies just before a transversal gate, push those through the gate, subtract their predicted fingerprint from the partner block's measurement record, and re-decode. Iterate until the blocks' stories agree with each other and with what you actually measured.
+
+Maya: Message passing between blocks instead of one big graph.
+
+Sam: Right, and the specific trick that makes their version work — they call it the iterative redecode scheme — is that each layer's stored correction is replaced on every pass, not accumulated. So an early guess can be overturned by something inferred downstream. Earlier schemes only ever added information, and got stuck.
+
+Maya: What do the numbers look like?
+
+Sam: On preparing a three-block entangled state — a logical GHZ — at distance nineteen, it's roughly twenty-five times lower logical error than the reliable-observable approach, if you give it enough initialization rounds. On a deep random Clifford benchmark it's about four times better than the leading competitor at distance eleven.
+
+Maya: Twenty-five times is a lot. What's the honest caveat?
+
+Sam: There's no global objective function. The iteration converges to a point where no block wants to change its mind, which is not the same as the most likely explanation overall. It could in principle settle somewhere mediocre. In practice about nine in ten shots settle within two passes, and a tiny fraction fall into detectable cycles that you can just cap.
+
+Maya: And cost? Each pass means re-decoding.
+
+Sam: One decode call per transversal gate layer per iteration. They sketch a real-time windowed version but don't implement or time it — and there are no latency measurements against the competition at all, which is the comparison that will decide whether anyone uses this.
+
+Maya: It's a nice complement to the surgery papers we did a couple of weeks ago — that's the other route to logical operations, and it pays in time and ancilla space rather than in decoding complexity.
+
+Sam: Exactly the right framing. Transversal gates move the cost from the hardware schedule into the classical software. This paper is an argument that the software can bear it.
+
+[BREAK]
+
+Maya: One result each. Mine is the damping factor on correlated decoding. A standard, widely trusted technique that looks great exactly where everyone measures it and silently costs you a distance unit where it counts. That's a humbling kind of bug.
+
+Sam: Mine's the leakage repump on the ion trap. Eight shaped laser pulses tucked into time the machine was already spending on cooling and transport, and it made the two-qubit gates better rather than worse. The most valuable error-correction improvements keep turning out to be physics nobody wrote into the noise model.
+
+Maya: Links to all five papers are in the show notes.
+
+Sam: And the show notes have a link for sending us questions — we read everything, and we work through the backlog oldest first.
+
+Maya: See you next week.

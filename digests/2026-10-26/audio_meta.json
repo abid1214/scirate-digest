@@ -1,0 +1,11 @@
+{
+  "date": "2026-10-26",
+  "rendered_with": "gemini-per-turn",
+  "model": "gemini-2.5-flash-preview-tts",
+  "voices": {
+    "Maya": "Kore",
+    "Sam": "Charon"
+  },
+  "turns": 79,
+  "mp3_bytes": 17401005
+}
