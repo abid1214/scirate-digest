@@ -1,0 +1,167 @@
+Maya: I had a professor who used to say that half of physics is arguing about definitions, and the other half is discovering your definition was wrong.
+
+Sam: This week both halves showed up on the same day. We've got a paper trying to nail down what "topological phase" even means on a lattice, and another one showing that a whole class of quantum machine learning results were being graded by a ruler that can't measure the thing they claimed.
+
+Maya: Welcome to the SciRate Weekly Digest for Monday, December seventh, twenty twenty-six. I'm Maya.
+
+Sam: And I'm Sam. Five papers today: a new locally checkable axiom for topological order from Kim, Kitaev and Ranard; noise that makes a hard differential equation problem easy for a quantum computer; magic states grown natively inside high-rate codes; a classical spoofer that imitates an eight-hundred-qubit generative model; and the most honest resource estimate I've seen for a useful early fault-tolerant experiment.
+
+Maya: No mail this week, so let's get straight into it.
+
+[BREAK]
+
+Maya: Start with the definitions paper. For decades the standard story has been: if a many-body system has an energy gap, then at low energies it's described by a topological field theory. That's basically folklore at this point.
+
+Sam: And it's false. Fracton models are gapped, and their excitations can't move freely — the physics depends on the lattice geometry in a way no field theory captures. Stack two layers of different topological order and you get something gapped but not homogeneous. Glue two different phases together along a seam, same problem. So the folklore needs an extra hypothesis, and nobody had written down a good one.
+
+Maya: The usual stand-in is translation symmetry, right? Assume the lattice looks the same everywhere.
+
+Sam: Which is both too strong and too weak. Too strong because a disordered sample can still be in the same phase, and you've excluded it by fiat. Too weak because fracton models are perfectly translation invariant and they're exactly the pathology you wanted to rule out. What Kim, Kitaev and Ranard propose instead is a condition you can check on small patches of the ground state.
+
+Maya: Check for what?
+
+Sam: Whether you can grow the state. You're handed the reduced state on a ball, and you ask: is there a local quantum channel that extends it outward, that builds the state on a slightly bigger region using only what's nearby? That's an old idea from the entanglement bootstrap program. The twist here is small and very clever — they let the growth channel throw away a thin shell while it grows. You lose a little at the edge, you gain more than you lose, so you still expand outward.
+
+Maya: Why does being allowed to discard stuff matter?
+
+Sam: Because the strict version was wrong. There are completely trivial states that fail it — the example in the paper is a product state decorated with a one-dimensional cluster state threaded through it, which also fakes the usual topological entanglement entropy signature. The relaxed version forgives that. And crucially, the relaxed condition survives any constant-depth circuit you apply to the state. So it's a property of the whole phase, not of the fine-tuned fixed point everybody actually computes with.
+
+Maya: So what do you get out of it, once you've assumed it?
+
+Sam: Quite a lot. You recover the isomorphism theorem — that regions of the same shape carry the same information content. You get that a consistent set of local patches determines a unique global state. For commuting Hamiltonians you get efficient circuits that prepare the ground state sequentially. And you get that excitations must be mobile, which is precisely the condition that kills fractons. They also propose a version of topological entanglement entropy that doesn't change under constant-depth circuits, which the old one does.
+
+Maya: Here's my worry. If the criterion is exact — correlations have to vanish beyond some fixed radius — doesn't that throw out almost every real ground state? Generic gapped states have exponentially decaying correlations, not zero.
+
+Sam: It does, and the authors are upfront. Everything is zero-error, which also excludes chiral phases entirely — fractional quantum Hall, Chern insulators, the most famous examples anyone would name. An approximate version is promised and not here. There are also regularity conditions: the theorems fail for jagged or very thin regions. And the implication from mobility back to growability is only argued heuristically.
+
+Maya: So read it as a target, not a tool.
+
+Sam: Exactly. If you work on stability of gapped phases or on classifying lattice models by field theory, this is the cleanest proposal yet for what the missing axiom should be. What I'd watch for is the approximate version — that's where it either becomes physics or stays beautiful mathematics.
+
+[BREAK]
+
+Sam: Now here's a sentence I did not expect to say: adding noise to a problem made it tractable for a quantum computer.
+
+Maya: Noise in the hardware, or noise in the problem?
+
+Sam: In the problem. This is Bravyi, Zayats, Zhuk, Zlokapa and Byrne. Take a nonlinear differential equation — quadratic, norm and volume preserving, the kind you get from truncating incompressible fluid equations — with an enormous number of variables described compactly by a small classical circuit. You want one number: the expectation of a simple observable at some later time.
+
+Maya: And deterministically that's hard.
+
+Sam: Brutally hard. Harder than quantum computers can do — it sits in a complexity class that would let you count solutions to exponentially large problems. The reason is that nonlinear dynamics can act as an amplifier: a tiny difference in the initial condition grows into a macroscopic one. Their hardness proof literally builds a ball-balanced-on-a-hill out of a handful of extra variables, so an exponentially small tilt resolves itself in logarithmic time.
+
+Maya: And then you smear the initial condition with Gaussian noise and random forcing.
+
+Sam: And the problem becomes exactly as hard as quantum computation. Not easier, not harder — equivalent. A quantum computer solves it efficiently, and assuming quantum computers are genuinely more powerful than classical ones, no classical algorithm can.
+
+Maya: Okay, but what's the mechanism? Why does blurring help?
+
+Sam: Diffusion fights the amplification. The trick in the algorithm is lovely: they move into a frame that expands at exactly the rate the probability cloud spreads. In that frame the spreading is cancelled by an effective damping, a plain Gaussian becomes stationary, and the nonlinear dynamics turns into something a quantum computer finds natural — a set of bosonic modes with an interaction that's unitary precisely because the original flow preserved norm and volume. The damping is strong enough to beat the growth in complexity, so you can truncate, and the truncation point doesn't grow with the number of variables at all.
+
+Maya: That last bit is the one I'd underline. Everything in this literature usually scales with the system size somewhere.
+
+Sam: Right, and the qubit count depends only logarithmically on the accuracy you want, which matters a lot for early fault-tolerant cost estimates. They also prove nonlinearity is doing real work: if the drift is linear, you can just extrapolate the noise back to zero and recover the deterministic answer, so the whole phenomenon collapses.
+
+Maya: Let me push on the setup though. Norm-preserving and volume-preserving quadratic dynamics — that's basically "unitary-like". How much of real fluid dynamics survives that?
+
+Sam: Less than the framing suggests. It's the ideal, dissipationless truncation. The noise has to be isotropic Gaussian in every coordinate with a single rate — not a model of physical turbulence forcing. The observables are restricted to first and second moments. And there's a parameter window: the initial state's size relative to the noise appears in an exponential, so it's only benign for small initial norm.
+
+Maya: So it's a sharp theoretical statement about where the quantum–classical boundary sits, rather than a fluid solver.
+
+Sam: That's how I'd sell it. If you're assessing quantum algorithms for differential equations — and there's been a lot of overclaiming there — this is the most careful map of the terrain I've read. The surprising idea to steal is that model uncertainty can be a computational resource.
+
+[BREAK]
+
+Maya: Back in October we covered single-shot magic state factories for quantum low-density parity-check codes — the problem being that these high-rate codes store lots of logical qubits cheaply but couldn't make the non-Clifford states that universal computing needs.
+
+Sam: This week's paper from Yu, Chen, Chen and Zhao attacks the same gap from a completely different direction, and the starting observation made me laugh. There's a family of high-rate codes called bivariate bicycle codes, arranged as a chain of rings. They prove that the shortest member of the chain — one ring — is literally two copies of the Steane code, mirrored.
+
+Maya: The Steane code being the seven-qubit workhorse everybody already knows how to cultivate magic states on.
+
+Sam: Exactly. So the whole handoff becomes trivial. You cultivate your magic states on little Steane blocks, drop one into each ring of the big code, and then just start measuring the big code's parity checks instead. The noiseless switch is the identity map. No surface-code adapter patch, no teleportation chain, no ferrying states across the chip.
+
+Maya: That sounds almost too easy. What actually limits it?
+
+Sam: A quantity they define called the switching distance — the lightest error that slips through the window where you've stopped measuring one code's checks and haven't yet established the other's. They compute it, it's three for the first switch, and for the second switch it's three unless the chain length is a multiple of five, where it jumps to four. Which is exactly why their high-performance route uses a five-ring code. That's a nice example of a number falling out of the algebra and dictating an architecture choice.
+
+Maya: And the payoff in cost?
+
+Sam: With a two-stage switch they get a per-magic-state error around six parts in ten billion, which is gigaquop territory, at a spacetime cost up to roughly forty times cheaper than cultivating on topological codes. And the other thing I'd flag — it's addressable. You can choose which individual logical qubits get the resource state, which sounds mundane but is a hard requirement for compiling any real algorithm on a code that holds ten logicals in one block.
+
+Maya: Simulation or experiment?
+
+Sam: Simulation, circuit-level depolarizing noise, uniform across the device. Only two chain lengths actually simulated. And the noise model charges nothing for connectivity — these codes need weight-eight checks and cat-state ancillas, and on real hardware that routing is not free. There's also a sharper internal limit: their moderate-performance route is about eighty-five percent dominated by the quality of the input states coming off the Steane cultivation stage, so it inherits whatever ceiling that has.
+
+Maya: So the headline isn't the error rate, it's that the handoff problem dissolved.
+
+Sam: That's the result I'd build on. If you're designing a bivariate bicycle architecture, this removes the piece everyone was waving their hands at.
+
+[BREAK]
+
+Sam: Here's the most uncomfortable result of the week. A group led by Crognaletti and Holmes set out to spoof quantum generative models — and succeeded so thoroughly that the interesting finding isn't the spoof, it's what the spoof revealed.
+
+Maya: Set up the target first. What's the claim they're attacking?
+
+Sam: There's a popular near-term proposal: train classically, deploy quantumly. You train a quantum circuit entirely on a laptop, which is possible because the training objective only compares low-order correlations between your samples and the data — and those you can compute exactly. Then you argue that drawing samples from the trained circuit still needs quantum hardware, because sampling from those circuits is believed to be classically hard.
+
+Maya: And the gap in that reasoning is...
+
+Sam: The loss is blind to everything that makes the sampling hard. So they fit a dumb classical sampler — a mixture of ten thousand independent-coin distributions, just products of biased bits — to match exactly the correlations the loss measures. Against the largest published models, a circuit with nearly eight hundred qubits trained on digit images, and a bosonic model with eight hundred modes, the classical mixture matches the model's own score to within about a millionth.
+
+Maya: I want to push back, because the obvious reply is: that just shows the metric is bad. It doesn't show the quantum samples are bad. Two distributions can agree on all low-order correlations and still be wildly different.
+
+Sam: Completely right, and the authors say so explicitly — small score, large total variation distance is entirely possible. The real quantum samples could be better in ways this yardstick can't see. But here's the part that I think lands. They compared the spoofed images against images from fitting the same classical sampler directly to the training data. The spoofed ones look worse. Which means the thing the spoofer is imitating — the trained quantum model — is itself a poor fit to the data.
+
+Maya: So the bottleneck isn't the sampler, it's the model.
+
+Sam: That's the sting. The quantum circuits apparently never learned the distribution well in the first place, and because everyone was benchmarking against the training loss, nobody noticed. There's also a provable version — a polynomial-time classical algorithm with a guarantee at fixed accuracy — though the exponent makes it theoretical rather than practical.
+
+Maya: Do they leave any room for advantage?
+
+Sam: They do, and it's the constructive half. If you design a loss that concentrates on specially selected correlations rather than all low-order ones, matching it becomes provably hard — they prove it by reduction from approximate graph coloring. But they're honest that the same construction is hard for quantum samplers too, so it's not a separation. It just marks where one might live.
+
+Maya: Who needs to read this?
+
+Sam: Anyone writing an advantage benchmark. The methodological point generalizes well past this one literature: if your figure of merit is classically computable, you can't use it as evidence that your sampler isn't.
+
+[BREAK]
+
+Maya: Last one, and it connects straight back to the magic state paper. Erickson, Campbell, Blunt and a long list of collaborators ask: what is the first genuinely useful thing an error-corrected quantum computer does, and what does it actually cost once you count every overhead honestly?
+
+Sam: And they refuse to hand-wave. They pick a real condensed matter question — the magnetic excitation spectrum of a forty-eight-site Hubbard model on a lattice you can tune between two geometries with very different magnetic order — and they compile it all the way to surface-code lattice surgery on physical qubits.
+
+Maya: Why that problem?
+
+Sam: Because it's in the awkward middle. At the two extremes you have well-understood limits; in between, exact diagonalization struggles and the magnon branches are what you want resolved. They do it by quench spectroscopy — kick the system, watch correlators in time, Fourier transform — with the time steps and lattice sums importance-sampled against the broadening function so you're not paying for everything uniformly.
+
+Maya: And the bottom line number?
+
+Sam: Roughly four and a half million logical operations, which forces code distance fifteen, which lands at about seventy-seven thousand physical superconducting qubits, half a second per shot, fifteen hours for a hundred thousand shots. Under optimistic assumptions about noise and Trotter error it drops to distance eleven and around forty-three thousand qubits.
+
+Maya: That's a sobering gap between the two scenarios. Tens of thousands of qubits either way, though.
+
+Sam: And the number I keep coming back to is the error suppression factor — each step up in code distance bought them roughly a factor of nine in logical error under their noise model. That's the single parameter that decides whether you need forty thousand qubits or eighty.
+
+Maya: You mentioned a negative result.
+
+Sam: Yes, and I appreciate that they published it. There's an architecture called STAR — partially fault-tolerant, you do small analog rotations directly instead of synthesizing them from discrete gates, which is attractive because rotation synthesis is where the cost goes. They tested it with logical state tomography, gave it every benefit of the doubt including perfect calibration of coherent errors, and at a one-in-a-thousand physical error rate it just doesn't work for this circuit. The better route was ordinary discrete synthesis with a quasi-probability trick that lets them keep the rotation cost down to about a dozen non-Clifford gates each — with the magic states cultivated right on the patch boundaries.
+
+Maya: Which is exactly the thing the bicycle-chain paper is trying to make cheaper.
+
+Sam: Same bottleneck, two different attacks. One paper is making the resource states cheaper inside high-rate codes; this one is counting how many you need for a problem a physicist would actually want solved.
+
+Maya: Caveats?
+
+Sam: State preparation is excluded from the estimate, and the Hartree–Fock-like starting state may not be good enough in one of the two lattice limits — that's a real hole. Forty-eight sites gives you only a handful of independent momenta. And the Trotter parameters were calibrated against one-dimensional and approximate methods, not the two-dimensional target they're actually computing. But as a yardstick for comparing architectures, it's the most concrete thing on the table.
+
+[BREAK]
+
+Maya: One result each. Mine is the spoofing paper, and not for the spoof — for the comparison image. Fitting a mixture of coin flips directly to the data beat the thing everyone was calling a quantum generative model. That's a finding you can't argue with by improving your metric.
+
+Sam: Mine is the noise-induced advantage. I've spent years thinking of noise as the tax you pay, and here's a rigorous case where the uncertainty in the problem is what makes it quantumly solvable at all. The drift class is narrow and I don't want to oversell it, but the conceptual move will outlive the theorem.
+
+Maya: Links to all five papers are in the show notes.
+
+Sam: And there's a link there to send us questions, too. We read everything, and we answer them on air in the order they arrive.
+
+Maya: Until next week.

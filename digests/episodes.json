@@ -1,5 +1,54 @@
 [
   {
+    "date": "2026-12-07",
+    "title": "SciRate Digest \u2014 2026-12-07",
+    "summary": "This week's 5 papers: Topological phases and extendible states; Noise-induced quantum advantage in nonlinear differential equations; Efficient and Addressable Magic State Cultivation on High-Rate Codes; Train classically, deploy classically: spoofing quantum generative modeling?; Quantum computing at the MegaQuOp scale: lattice surgery resource estimates for a condensed matter application.",
+    "mp3_url": "https://github.com/abid1214/scirate-digest/releases/download/digest-2026-12-07/digest.mp3",
+    "mp3_bytes": 18593708,
+    "papers": [
+      {
+        "rank": 1,
+        "uid": "2611.39255",
+        "title": "Topological phases and extendible states",
+        "abs_url": "https://arxiv.org/abs/2611.39255",
+        "scirate_url": "https://scirate.com/arxiv/2611.39255",
+        "scites": null
+      },
+      {
+        "rank": 2,
+        "uid": "2612.04638",
+        "title": "Noise-induced quantum advantage in nonlinear differential equations",
+        "abs_url": "https://arxiv.org/abs/2612.04638",
+        "scirate_url": "https://scirate.com/arxiv/2612.04638",
+        "scites": null
+      },
+      {
+        "rank": 3,
+        "uid": "2612.05984",
+        "title": "Efficient and Addressable Magic State Cultivation on High-Rate Codes",
+        "abs_url": "https://arxiv.org/abs/2612.05984",
+        "scirate_url": "https://scirate.com/arxiv/2612.05984",
+        "scites": null
+      },
+      {
+        "rank": 4,
+        "uid": "2612.00529",
+        "title": "Train classically, deploy classically: spoofing quantum generative modeling?",
+        "abs_url": "https://arxiv.org/abs/2612.00529",
+        "scirate_url": "https://scirate.com/arxiv/2612.00529",
+        "scites": null
+      },
+      {
+        "rank": 5,
+        "uid": "2611.41716",
+        "title": "Quantum computing at the MegaQuOp scale: lattice surgery resource estimates for a condensed matter application",
+        "abs_url": "https://arxiv.org/abs/2611.41716",
+        "scirate_url": "https://scirate.com/arxiv/2611.41716",
+        "scites": null
+      }
+    ]
+  },
+  {
     "date": "2026-10-26",
     "title": "SciRate Digest \u2014 2026-10-26",
     "summary": "This week's 5 papers: Quantum error correction well below the color code threshold; Automating quantum circuit optimization with AI agents; Correlated decoding loses the surface code's effective distance below threshold; The Compendium of Super-Quadratic Computational Quantum Advantages; High-Accuracy Propagation-Assisted Local Decoding for Fast Transversal Clifford Circuits.",
